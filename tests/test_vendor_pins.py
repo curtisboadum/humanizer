@@ -57,10 +57,16 @@ class TestVendorPins(unittest.TestCase):
         self.assertEqual(mismatched, [], "\n".join(mismatched))
 
     def test_no_unpinned_file_entered_the_vendor_tree(self) -> None:
+        """No third-party source arrives without a hash.
+
+        Bytecode is skipped: ``__pycache__`` is written by the interpreter the
+        moment a vendored module is imported, so counting it would make this
+        test depend on whether the suite had run before.
+        """
         present = {
             path.relative_to(ROOT).as_posix()
             for path in (ROOT / "_tools" / "vendor").rglob("*")
-            if path.is_file()
+            if path.is_file() and path.suffix != ".pyc" and "__pycache__" not in path.parts
         }
         self.assertEqual(sorted(present - set(PINS)), [])
 
