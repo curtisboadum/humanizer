@@ -47,6 +47,26 @@ class TestHookCheck(unittest.TestCase):
             self.assertEqual(result.returncode, 0)
             self.assertEqual(result.stdout.strip(), "")
 
+    # Silence on its own would be satisfied by a hook that returns immediately,
+    # so the JSON view has to prove the file was actually examined.
+    def test_silence_means_checked_and_clean(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "clean.md"
+            path.write_text("The report is due Friday.\n", encoding="utf-8")
+            result = self._run(str(path), "--json")
+            data = json.loads(result.stdout)
+            self.assertIs(data["checked"], True)
+            self.assertEqual(data["path"], str(path))
+            self.assertEqual(data["surface"], [])
+
+    def test_code_fence_is_checked_not_skipped(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "notes.md"
+            path.write_text("```\nGreat question!\n```\n", encoding="utf-8")
+            data = json.loads(self._run(str(path), "--json").stdout)
+            self.assertIs(data["checked"], True)
+            self.assertEqual(data["surface"], [])
+
     def test_code_fence_is_silent(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "notes.md"
@@ -67,11 +87,26 @@ class TestHookCheck(unittest.TestCase):
             self.assertEqual(result.returncode, 0)
             self.assertEqual(result.stdout.strip(), "")
 
+    def test_binary_reports_that_it_was_not_checked(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "binary.bin"
+            path.write_bytes(b"\x00\x01\xff")
+            data = json.loads(self._run(str(path), "--json").stdout)
+            self.assertIs(data["checked"], False)
+            self.assertEqual(data["reason"], "UnicodeDecodeError")
+
     def test_missing_file_exits_zero(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             result = self._run(str(Path(tmp) / "absent.md"))
             self.assertEqual(result.returncode, 0)
             self.assertEqual(result.stdout.strip(), "")
+
+    def test_missing_file_reports_that_it_was_not_checked(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            absent = Path(tmp) / "absent.md"
+            data = json.loads(self._run(str(absent), "--json").stdout)
+            self.assertIs(data["checked"], False)
+            self.assertEqual(data["reason"], "missing")
 
     # A prose file the hook cannot decode must not read as "clean".
     def test_unreadable_prose_is_reported_not_silent(self) -> None:

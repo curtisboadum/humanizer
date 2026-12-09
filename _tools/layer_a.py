@@ -180,6 +180,13 @@ def main() -> int:
 
     if args.output:
         Path(args.output).write_text(cleaned, encoding="utf-8")
+        # Writing to a file leaves stdout empty, which reads as "nothing
+        # happened" to anyone piping the result. Say what was written.
+        if not args.json:
+            print(
+                f"cleaned: {stats.get('removed_count', 0)} removed, "
+                f"{stats.get('replaced_count', 0)} replaced -> {args.output}"
+            )
     else:
         sys.stdout.write(cleaned)
     if args.json:

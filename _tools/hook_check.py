@@ -10,6 +10,9 @@ The default contract exits 0 for everything, because an editor hook must
 never block a tool call. ``--strict`` is for CI: it exits 1 when the file
 could not be checked at all, so a broken path fails the job instead of
 passing as clean.
+
+``--json`` always says whether the file was checked, so "no output" cannot be
+mistaken for "checked and clean".
 """
 
 from __future__ import annotations
@@ -28,6 +31,15 @@ import surface_scan  # noqa: E402
 PROSE_SUFFIXES = {".md", ".mdx", ".markdown", ".txt", ".rst"}
 
 
+def _unchecked(args: argparse.Namespace, path: Path, reason: str) -> int:
+    """Report a file that was not examined, in the shape the caller asked for."""
+    if args.json:
+        print(json.dumps({"path": str(path), "checked": False, "reason": reason}))
+    elif args.strict or (reason != "missing" and path.suffix.lower() in PROSE_SUFFIXES):
+        print(f"humanizer check: skipped {path.name} ({reason}); not checked")
+    return 1 if args.strict else 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path")
@@ -39,30 +51,33 @@ def main() -> int:
     )
     args = parser.parse_args()
     path = Path(args.path)
+
     if not path.is_file():
-        if args.strict:
-            print(f"humanizer check: not checked {path.name} (missing)")
-            return 1
-        return 0
+        return _unchecked(args, path, "missing")
     try:
         text = path.read_text(encoding="utf-8")
     except (UnicodeDecodeError, OSError) as error:
-        # A prose file this hook cannot decode must not read as "clean".
-        # Binary and missing files stay silent: the hook is a marker, not a
-        # nagger, and it must never block a tool call.
-        if args.strict or path.suffix.lower() in PROSE_SUFFIXES:
-            print(
-                f"humanizer check: skipped {path.name} "
-                f"({type(error).__name__}); not checked"
-            )
-        return 1 if args.strict else 0
+        return _unchecked(args, path, type(error).__name__)
+
     try:
         hygiene = layer_a.inspect_unprotected(text)
-    except Exception:
+    except Exception:  # noqa: BLE001 - a hook must not crash the editor
         hygiene = {"suspicious_total": 0, "hits": []}
     findings = surface_scan.scan(text)
+
     if args.json:
-        print(json.dumps({"hygiene": hygiene, "surface": findings}, ensure_ascii=False, indent=2))
+        print(
+            json.dumps(
+                {
+                    "path": str(path),
+                    "checked": True,
+                    "hygiene": hygiene,
+                    "surface": findings,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
         return 0
     if not findings and hygiene.get("suspicious_total", 0) == 0:
         return 0

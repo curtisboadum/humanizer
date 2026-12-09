@@ -48,6 +48,35 @@ def _text_files() -> list[Path]:
     return sorted(files)
 
 
+class TestTheScanHasSomethingToScan(unittest.TestCase):
+    """Every check below is vacuous if the walk finds no files.
+
+    The five scans in this module all assert that a list of offenders is
+    empty. A walker that returned nothing, through a wrong suffix set or an
+    over-broad skip, would turn all of them green while reading no file.
+    """
+
+    def test_the_file_list_is_not_empty(self) -> None:
+        files = _text_files()
+        self.assertGreater(
+            len(files), 20, f"only {len(files)} files found; the walker is broken"
+        )
+
+    def test_the_file_list_contains_the_files_that_matter(self) -> None:
+        names = {path.relative_to(ROOT).as_posix() for path in _text_files()}
+        for required in (
+            "README.md",
+            "SKILL.md",
+            "tests/test_repo_hygiene.py",
+            "_tools/layer_a.py",
+        ):
+            self.assertIn(required, names)
+
+    def test_the_vendor_exclusion_covers_the_pinned_tree_only(self) -> None:
+        names = {path.relative_to(ROOT).as_posix() for path in _text_files()}
+        self.assertFalse([name for name in names if name.startswith(VENDOR + "/")])
+
+
 class TestNoHiddenCharacters(unittest.TestCase):
     def test_no_format_or_private_use_characters(self) -> None:
         offenders = []

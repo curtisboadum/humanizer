@@ -36,7 +36,11 @@ class TestLayerA(unittest.TestCase):
         self.assertGreater(stats["removed_count"] + stats["replaced_count"], 0)
 
     def test_clean_is_idempotent(self) -> None:
-        cleaned, _ = layer_a.clean(DIRTY)
+        cleaned, first = layer_a.clean(DIRTY)
+        # Without this the test is satisfied by a clean() that does nothing at
+        # all: the input equals the input, and the second pass reports zero.
+        self.assertNotEqual(cleaned, DIRTY)
+        self.assertGreater(first["removed_count"] + first["replaced_count"], 0)
         cleaned_again, stats = layer_a.clean(cleaned)
         self.assertEqual(cleaned, cleaned_again)
         self.assertEqual(stats["removed_count"], 0)

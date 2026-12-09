@@ -62,6 +62,14 @@ class TestContractCommands(unittest.TestCase):
                     self.assertIn(token, PLACEHOLDERS, f"{contract}: unknown placeholder {token}")
 
     def test_every_contract_command_runs(self) -> None:
+        commands = _commands()
+        # The floor lives here, not in a separate test: extraction and
+        # execution cannot diverge if an empty extraction fails this test.
+        self.assertGreaterEqual(
+            len(commands),
+            5,
+            "no contract commands found; the extractor is broken, not the contracts",
+        )
         fixtures = {
             "original.md": "The report is due Friday.\n",
             "final.md": "The report is due Friday.\n",
@@ -71,7 +79,7 @@ class TestContractCommands(unittest.TestCase):
             for name, body in fixtures.items():
                 (work / name).write_text(body, encoding="utf-8")
 
-            for contract, command in _commands():
+            for contract, command in commands:
                 tokens = command.split()
                 argv = [sys.executable]
                 for token in tokens[1:]:
@@ -93,6 +101,13 @@ class TestContractCommands(unittest.TestCase):
                         result.returncode,
                         0,
                         f"{contract}: {command}\nstdout: {result.stdout}\nstderr: {result.stderr}",
+                    )
+                    # Exit status alone passes for `sys.exit(0)`. A command
+                    # that prints nothing has not done the work it was named
+                    # for, so the output has to carry something.
+                    self.assertTrue(
+                        result.stdout.strip(),
+                        f"{contract}: {command} exited 0 and printed nothing",
                     )
 
 

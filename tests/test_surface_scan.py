@@ -62,6 +62,18 @@ class TestSurfaceScan(unittest.TestCase):
         findings = surface_scan.scan("The report is due Friday. The team met on Tuesday.")
         self.assertEqual(findings, [])
 
+    # A scanner that returns [] for everything is green on every negative case
+    # in this file, so the clean case is paired with a positive control.
+    def test_the_same_sentence_reports_a_finding_when_one_is_present(self) -> None:
+        findings = surface_scan.scan("The team met \u2014 on Tuesday.")
+        self.assertEqual([item["pattern"] for item in findings], ["em_dash"])
+
+    def test_the_known_dirty_fixture_is_actually_dirty(self) -> None:
+        findings = surface_scan.scan(SLOP)
+        self.assertGreaterEqual(
+            len(findings), 4, "the scanner found nothing in the known-slop fixture"
+        )
+
     def test_scan_reports_line_numbers(self) -> None:
         findings = surface_scan.scan("Line one.\n\nA dash — here.\n")
         dash = [f for f in findings if f["pattern"] == "em_dash"]
