@@ -45,7 +45,7 @@ No dependencies. Python 3.9 or newer.
 ```bash
 git clone https://github.com/curtisboadum/humanizer
 cd humanizer
-make test      # 115 tests
+make test      # 136 tests
 make demo      # walk the pipeline on a bundled sample
 make check     # every gate: tests, links, contract integrity, repo hygiene
 ```
@@ -77,7 +77,7 @@ stages/           five contracts, each with Inputs, Process, Outputs, Check
 _shared/          voice, lexicon, provenance, vendor record
 _templates/       brief, audit, report, run folder
 _tools/           seven deterministic scripts
-tests/            115 tests, standard library only
+tests/            136 tests, standard library only
 ```
 
 The `_` prefix marks internal shelves of the skill. It is an ICM convention, not a Python packaging convention, and it is explained in [ARCHITECTURE.md](ARCHITECTURE.md).
