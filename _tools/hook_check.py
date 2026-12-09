@@ -2,9 +2,14 @@
 # @status Working. Deterministic layer; covered by the test suite.
 # @issues None known.
 # @todo None.
-"""Check-only hook entry point. Reports; never rewrites; always exits 0.
+"""Check-only hook entry point. Reports; never rewrites.
 
-    python3 _tools/hook_check.py FILE [--json]
+    python3 _tools/hook_check.py FILE [--json] [--strict]
+
+The default contract exits 0 for everything, because an editor hook must
+never block a tool call. ``--strict`` is for CI: it exits 1 when the file
+could not be checked at all, so a broken path fails the job instead of
+passing as clean.
 """
 
 from __future__ import annotations
@@ -27,9 +32,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("path")
     parser.add_argument("--json", action="store_true")
+    parser.add_argument(
+        "--strict",
+        action="store_true",
+        help="exit 1 when the file cannot be checked (CI, not editor hooks)",
+    )
     args = parser.parse_args()
     path = Path(args.path)
     if not path.is_file():
+        if args.strict:
+            print(f"humanizer check: not checked {path.name} (missing)")
+            return 1
         return 0
     try:
         text = path.read_text(encoding="utf-8")
@@ -37,12 +50,12 @@ def main() -> int:
         # A prose file this hook cannot decode must not read as "clean".
         # Binary and missing files stay silent: the hook is a marker, not a
         # nagger, and it must never block a tool call.
-        if path.suffix.lower() in PROSE_SUFFIXES:
+        if args.strict or path.suffix.lower() in PROSE_SUFFIXES:
             print(
                 f"humanizer check: skipped {path.name} "
                 f"({type(error).__name__}); not checked"
             )
-        return 0
+        return 1 if args.strict else 0
     try:
         hygiene = layer_a.inspect_unprotected(text)
     except Exception:

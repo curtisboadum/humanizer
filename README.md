@@ -24,7 +24,7 @@ Nothing advances until the previous stage's check passes.
 |---|---|---|
 | `01_brief` | Fix the mode, the ownership, and the spans that must not change | span list resolves |
 | `02_hygiene` | Strip invisible Unicode and space homoglyphs | before and after counts |
-| `03_surface` | Rewrite the 26 surface patterns | candidate scanner |
+| `03_surface` | Rewrite the 26 surface patterns | candidate scanner (21 of 26 have a family; 5 are judgment only) |
 | `04_discourse` | Audit 30 discourse features | taxonomy checks |
 | `05_verify` | Prove what changed and what cannot be proven | fact diff and span diff |
 
@@ -94,7 +94,7 @@ Two gates go further than unit tests. `scripts/check.sh` resolves every path a c
 
 ## Attribution
 
-The 26 surface patterns are adapted from [blader/humanizer](https://github.com/blader/humanizer) (MIT, (c) 2025 Siqi Chen). Five files from [guillaumemeyer/watermarks-remover](https://github.com/guillaumemeyer/watermarks-remover) are vendored unmodified (MIT, (c) 2026 Guillaume Meyer and contributors). The discourse taxonomy follows StoryScope (arXiv:2604.03136). Full details in [NOTICE](NOTICE).
+The 26 surface patterns are adapted from [blader/humanizer](https://github.com/blader/humanizer) (MIT, (c) 2025 Siqi Chen). Two files from [guillaumemeyer/watermarks-remover](https://github.com/guillaumemeyer/watermarks-remover) are vendored unmodified, with their license (MIT, (c) 2026 Guillaume Meyer and contributors). The discourse taxonomy follows StoryScope (arXiv:2604.03136). Full details in [NOTICE](NOTICE).
 
 ## License
 

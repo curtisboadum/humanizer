@@ -452,9 +452,8 @@ A model writes for a reader who shares no context, because that fits the widest 
 families from `_shared/lexicon.json` plus structural checks. It does not
 attribute a finding to a numbered pattern; the numbering serves stage 03.
 
-Partials: 2 covers the listed closers, not every dramatic fragment; 19
-covers a bold label, not every decorative bold; 20 covers title-case
-headings of 3+ words.
+Partials: 2 covers the listed closers only; 19 a bold label, not decorative
+bold; 20 title-case headings of 3+ words.
 
 No dedicated family:
 
@@ -464,6 +463,6 @@ No dedicated family:
 - 24. A heading repeated in the first sentence
 - 26. Re-explaining what the reader knows
 
-Their samples can trip a nearby family — 10 trips `forced_triad`, 26 trips
-`not_x_but_y` — not a detection of the pattern. A mark is a candidate, not a
-verdict. A missing mark is not a pass.
+Samples can trip a nearby family (10 trips `forced_triad`, 26 trips
+`not_x_but_y`); that is not detection. A mark is a candidate, not a verdict;
+a missing mark is not a pass.

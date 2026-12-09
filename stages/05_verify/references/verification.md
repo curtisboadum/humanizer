@@ -28,6 +28,17 @@ individual commands when one check fails and you need the detail.
 The scanners are heuristics. A clean scan is not a pass; a finding is not a
 verdict. Read the text.
 
+## Known blind spots
+
+- `fact_diff.py` ignores a standalone "one", because in prose it is almost
+  always a pronoun or an article rather than a count. "One million" and "one
+  of" are still covered; "one server" becoming "two servers" is not.
+- `protected_spans.py check` compares span content, not position. A fenced
+  block that moved down the page still passes, because the contract is that
+  the bytes survive, not that they stay put.
+- Neither tool reads meaning. A rewrite can keep every number and still
+  invert the claim those numbers support.
+
 ## Failure handling
 
 - `fact_diff.py` reports a dropped or changed fact: restore it, or record the

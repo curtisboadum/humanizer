@@ -23,17 +23,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 PINS = {
-    "_tools/vendor/watermarks_remover/clean_text.py": (
-        "e0142001913d2cdb3e3cd1abe447611e71da4f7ceff641c1f43282947bd54767"
-    ),
     "_tools/vendor/watermarks_remover/common.py": (
         "e3477b6b2184145c0778c31d8dbd582629ef5d1400e8f9935b5ba7e65f56f5f2"
-    ),
-    "_tools/vendor/watermarks_remover/inspect_text.py": (
-        "2459fafa7b142634f98f72c126ed7ec24f42547ba7891c7439b902b7871c63aa"
-    ),
-    "_tools/vendor/watermarks_remover/score_stylometry.py": (
-        "a2f7ca522dfe9d145496814355c3103bde554f62c0042a40e070d07b76b151db"
     ),
     "_tools/vendor/watermarks_remover/text_unicode.py": (
         "ed86ed9715f40e306371731f97bf6f2a63f6a7719674630afac89eb3741bc6fd"
@@ -72,6 +63,21 @@ class TestVendorPins(unittest.TestCase):
             if path.is_file()
         }
         self.assertEqual(sorted(present - set(PINS)), [])
+
+    def test_vendor_tree_holds_only_what_is_imported(self) -> None:
+        """Dead third-party code is a liability, not a provenance badge.
+
+        Layer A imports ``text_unicode`` and ``common``. Anything else in this
+        directory is code the project neither runs nor vouches for, and an
+        unused stylometry detector in a repository that promises not to score
+        authorship reads as exactly the thing it denies.
+        """
+        present = sorted(
+            path.name
+            for path in (ROOT / "_tools" / "vendor" / "watermarks_remover").iterdir()
+            if path.is_file()
+        )
+        self.assertEqual(present, ["LICENSE", "common.py", "text_unicode.py"])
 
 
 if __name__ == "__main__":

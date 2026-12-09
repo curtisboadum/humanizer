@@ -6,7 +6,7 @@ the exact source, the pinned revision, and the license that applies.
 
 1. blader/humanizer
    https://github.com/blader/humanizer
-   Revision: a32f24407364c74c812b43c15926d638bee1e072 (2025-11-19)
+   Revision: a32f24407364c74c812b43c15926d638bee1e072 (2026-11-19)
    Copyright (c) 2025 Siqi Chen
    License: MIT
 
@@ -17,16 +17,19 @@ the exact source, the pinned revision, and the license that applies.
 
 2. guillaumemeyer/watermarks-remover
    https://github.com/guillaumemeyer/watermarks-remover
-   Revision: 2db303663cc9dcc6c502e946db2fa500df285dd3 (2025-12-08)
+   Revision: 2db303663cc9dcc6c502e946db2fa500df285dd3 (2026-12-08)
    Copyright (c) 2026 Guillaume Meyer and contributors
    License: MIT
 
-   Five files are vendored unmodified in _tools/vendor/watermarks_remover/:
-   clean_text.py, common.py, inspect_text.py, score_stylometry.py, and
-   text_unicode.py. They are byte-identical to the pinned revision. Layer A
-   imports text_unicode.py and common.py only; the remaining files ship for
-   provenance and are not used. The upstream license is reproduced at
+   Two files are vendored unmodified in _tools/vendor/watermarks_remover/:
+   common.py and text_unicode.py. They are byte-identical to the pinned
+   revision, and Layer A imports both. The upstream license is reproduced at
    _tools/vendor/watermarks_remover/LICENSE.
+
+   The upstream clean_text.py, inspect_text.py, and score_stylometry.py are
+   not redistributed. The first two wrap calls Layer A already makes directly
+   against text_unicode.py, and the third is an authorship detector, which
+   this project does not use.
 
    Note on scope: this project performs deterministic Unicode hygiene. It does
    not remove statistical watermarking, pixel watermarking, C2PA manifests, or

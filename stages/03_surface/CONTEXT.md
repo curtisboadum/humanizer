@@ -13,7 +13,8 @@ Do NOT load: the discourse taxonomy or the verification tools.
 
 ## Process
 1. Run `python3 _tools/surface_scan.py <file> --json` to mark candidates.
-2. Rewrite strongest-first: §1-§5 on one sighting; weak patterns need company.
+2. Rewrite strongest-first: §1-§5 on one sighting. A weak pattern needs
+   company; one generic verb is weak by design.
 3. Keep every supported claim. Do not add facts. Where the text is generic,
    add a specific detail you know to be true, or ask.
 4. Match the voice: neutral by default; if a sample exists, match its sentence

@@ -94,6 +94,35 @@ class TestHookCheck(unittest.TestCase):
             self.assertGreaterEqual(data["hygiene"]["suspicious_total"], 1)
             self.assertTrue(data["surface"])
 
+    # The default contract is non-blocking: an editor hook must never fail a
+    # tool call. CI needs the opposite, so the same code has a strict mode.
+    def test_strict_fails_when_prose_cannot_be_decoded(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "draft.md"
+            path.write_bytes(b"The caf\xe9 is open.\n")
+            result = self._run("--strict", str(path))
+            self.assertEqual(result.returncode, 1, result.stdout)
+            self.assertIn("skipped", result.stdout.lower())
+
+    def test_strict_fails_on_missing_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            result = self._run("--strict", str(Path(tmp) / "absent.md"))
+            self.assertEqual(result.returncode, 1)
+
+    def test_strict_fails_on_binary_file(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "image.png"
+            path.write_bytes(b"\x89PNG\r\n\x1a\n\x00\x00")
+            result = self._run("--strict", str(path))
+            self.assertEqual(result.returncode, 1)
+
+    def test_strict_passes_a_file_it_could_check(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "clean.md"
+            path.write_text("The report is due Friday.\n", encoding="utf-8")
+            result = self._run("--strict", str(path))
+            self.assertEqual(result.returncode, 0, result.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -47,7 +47,7 @@ class TestModeMatrix(unittest.TestCase):
         technical = next(s for s in sections if s.startswith("technical"))
         match = re.search(r"(?m)^\|\s*SET\s*\|\s*(\w+)\s*\|", technical)
         self.assertIsNotNone(match, "technical SET row missing")
-        self.assertIn(match.group(1).lower(), {"skip", "low"})
+        self.assertEqual(match.group(1).lower(), "skip")
 
     def test_fiction_marks_setting_high(self) -> None:
         sections = re.split(r"(?m)^##\s+", self.text)[1:]
