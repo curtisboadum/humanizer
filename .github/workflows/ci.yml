@@ -1,0 +1,51 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Unit tests
+        run: python -m unittest discover -s tests -v
+
+      - name: Link graph
+        run: python _tools/links.py .
+
+      - name: Repository integrity
+        run: bash scripts/check.sh
+
+  hooks:
+    name: hook never rewrites
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check hook leaves the file byte-identical
+        run: |
+          printf 'Great question! A dash \xe2\x80\x94 here.\n' > /tmp/draft.md
+          before=$(sha256sum /tmp/draft.md | cut -d' ' -f1)
+          python _tools/hook_check.py /tmp/draft.md
+          after=$(sha256sum /tmp/draft.md | cut -d' ' -f1)
+          test "$before" = "$after"
+          echo "hook reported and left the file unchanged"
