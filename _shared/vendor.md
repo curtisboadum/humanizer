@@ -5,10 +5,13 @@ One job: record what was vendored, from where, and under what license.
 ## blader/humanizer
 
 - Repo: https://github.com/blader/humanizer
-- Commit: `a32f24407364c74c812b43c15926d638bee1e072` (2026-11-19)
+- Version: `v4.0.0`, commit `a32f24407364c74c812b43c15926d638bee1e072`
+  (2026-11-19)
 - License: MIT
 - Used for: the 26 surface patterns in
   `stages/03_surface/references/surface-patterns.md`.
+- Vendored: `LICENSE` and `NOTICE.md` in
+  `_tools/vendor/humanizer_upstream/`, both pinned by SHA-256.
 - Adaptation: the upstream `SKILL.md` is rewritten as a stage reference; the
   pattern order, examples, and rules are preserved. The upstream file is not
   installed as a second skill.
@@ -50,4 +53,5 @@ One job: record what was vendored, from where, and under what license.
 - Method: Interpretable Context Methodology (Van Clief & McDermott,
   arXiv:2603.16021, MIT).
 - Used for: the folder structure, contracts, and walk test.
-- Source skill: `~/.claude/skills/icm-architect/`.
+- Limit: the method is a convention, not code. Nothing here is copied from a
+  reference implementation.

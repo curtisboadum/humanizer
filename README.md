@@ -1,6 +1,6 @@
 # humanizer
 
-A five-stage writing pass that removes AI tells from prose without losing facts, voice, or protected spans.
+A five-stage writing pass that removes AI tells from prose without losing facts or protected spans. Voice is matched by judgment, and the report says so.
 
 It ships as a deterministic Python toolkit plus a set of agent contracts. Run it from a shell, wire it into a hook, or hand the contracts to a model and let it follow the pipeline.
 
@@ -18,7 +18,7 @@ This project treats a rewrite as a pipeline with gates, not a regex.
 
 ## The five stages
 
-Nothing advances until the previous stage's check passes.
+The order is a contract: each stage's check has to pass before the next is worth running. The tool-backed checks are mechanical. The rest are judgment, and the report marks them best-effort.
 
 | Stage | Job | What proves it |
 |---|---|---|
@@ -30,13 +30,13 @@ Nothing advances until the previous stage's check passes.
 
 ## Design decisions
 
-**Deterministic first.** Four of the five checks are pure Python with no model in the loop. A model decides what to rewrite; it does not decide whether the rewrite is acceptable. That split is the whole design: judgment where judgment is required, arithmetic everywhere else.
+**Deterministic first.** Three stages ship a gate that is pure Python with no model in the loop: hygiene, the surface scan, and verification. The other two, brief and discourse, are judgment, and their sections in the report are labelled that way. A model decides what to rewrite; it does not decide whether the rewrite is acceptable.
 
 **Protected spans are byte-identical.** Fenced code, inline code, URLs, frontmatter, and quoted speech are masked before any transformation and compared afterwards. If a rewrite changes a span, the check fails. Getting this right took two rounds of fence hardening: tildes, indented fences, longer closing markers, and unclosed fences that run to end of file.
 
 **The report has three tiers.** Verifiable (counts and diffs), best-effort (judgment), and not established (authorship, detector evasion, vendor watermark removal). A report that lists only successes is incomplete.
 
-**Honesty is a constraint, not a disclaimer.** The skill is forbidden from claiming that text is undetectable, that it will pass a detector, that a statistical watermark is gone, or that a human wrote it. Those phrases appear in the source only under headings that forbid them, and a test enforces that.
+**Honesty is a constraint, not a disclaimer.** The skill is forbidden from claiming that text is undetectable, that it will pass a detector, that a statistical watermark is gone, or that a human wrote it. Those phrases appear in the source only under headings that forbid them. A test checks for those four, which is a guardrail against known claims, not a proof of honesty.
 
 ## Quickstart
 

@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for reading this far. The rules below are the ones the project actually uses, not aspiration.
+Thanks for reading this far. The rules below are the bar this project sets for a change. The history so far is one author and no merged pull requests, so read them as requirements rather than as a description of past practice.
 
 ## Test-driven, without exceptions
 
